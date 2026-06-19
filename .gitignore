@@ -1,0 +1,21 @@
+# Secrets and keys
+keys/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Telemetry activity and audit logs
+mindmesh_activity.jsonl
+audit_log.jsonl
+
+# Temporary and staging directories
+staging/
+quarantine/
+output/
+test_data/
+data_lake/
+temp-*/
+*.bak

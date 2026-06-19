@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MindMesh OS Sovereign Management Station</title>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            margin: 0;
+            padding: 24px;
+        }
+        h1 { font-size: 1.6rem; color: #f8fafc; margin-top: 0; border-bottom: 2px solid #1e293b; padding-bottom: 12px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .panel-column { display: flex; flex-direction: column; gap: 24px; }
+        .card { background-color: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+        .card-title { font-size: 1.1rem; font-weight: bold; color: #3b82f6; margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+        .metric-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+        .metric-label { color: #94a3b8; }
+        .metric-value { font-weight: bold; color: #f1f5f9; }
+        .status-badge { padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .bg-closed { background-color: #065f46; color: #34d399; }
+        .bg-half { background-color: #78350f; color: #fbbf24; }
+        .bg-open { background-color: #991b1b; color: #f87171; }
+        .scroll-stream { background-color: #030712; border: 1px solid #1f2937; height: 320px; overflow-y: auto; padding: 12px; border-radius: 6px; font-size: 0.85rem; }
+        .log-line { margin-bottom: 6px; line-height: 1.4; border-left: 2px solid #374151; padding-left: 8px; }
+        .log-ok { color: #94a3b8; }
+        .log-healing { color: #60a5fa; font-weight: bold; border-left-color: #3b82f6; }
+        .log-cb { color: #f87171; font-weight: bold; border-left-color: #ef4444; }
+        .log-error { color: #fb923c; border-left-color: #f97316; }
+        textarea { width: 100%; height: 90px; background-color: #030712; color: #34d399; border: 1px solid #1f2937; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.85rem; box-sizing: border-box; resize: none; }
+        button { background-color: #2563eb; color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-family: inherit; margin-top: 10px; transition: background-color 0.2s; }
+        button:hover { background-color: #1d4ed8; }
+        .decrypted-box { background-color: #030712; border: 1px solid #1f2937; padding: 12px; margin-top: 12px; border-radius: 6px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-size: 0.85rem; color: #38bdf8; }
+        .table-view { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .table-view th, .table-view td { text-align: left; padding: 8px; border-bottom: 1px solid #1f2937; }
+        .table-view th { color: #94a3b8; font-weight: normal; }
+        .bar-bg { background-color: #1f2937; height: 6px; border-radius: 3px; width: 100%; margin-top: 4px; }
+        .bar-fill { background-color: #10b981; height: 100%; border-radius: 3px; width: 0%; transition: width 0.4s; }
+    </style>
+</head>
+<body>
+
+    <h1>MindMesh OS Air-Gapped Management Observatory</h1>
+
+    <div class="dashboard-grid">
+        <!-- Left Processing Sector: Hard Asset Interfaces -->
+        <div class="panel-column">
+            <div class="card">
+                <div class="card-title">Simulated Infrastructure Telemetry Fleet</div>
+                
+                <div style="margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px dashed #1f2937;">
+                    <strong>[Solar Grid Array]</strong>
+                    <div class="metric-row"><span class="metric-label">Battery Level:</span><span class="metric-value" id="solar-storage">N/A</span></div>
+                    <div class="bar-bg"><div class="bar-fill" id="solar-bar"></div></div>
+                    <div class="metric-row" style="margin-top: 8px;"><span class="metric-label">Array Output:</span><span class="metric-value" id="solar-gen">N/A</span></div>
+                    <div class="metric-row"><span class="label metric-label">System Demand Load:</span><span class="metric-value" id="solar-load">N/A</span></div>
+                    <div class="metric-row"><span class="metric-label">Load Shedding Active:</span><span class="metric-value" id="solar-shed">N/A</span></div>
+                </div>
+
+                <div style="margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px dashed #1f2937;">
+                    <strong>[Hydrology Network]</strong>
+                    <div class="metric-row"><span class="metric-label">Active Flow Line:</span><span class="metric-value" id="hydro-active">N/A</span></div>
+                    <div class="metric-row"><span class="metric-label">Volumetric Discharge:</span><span class="metric-value" id="hydro-flow">N/A</span></div>
+                    <div class="metric-row"><span class="metric-label">Valve Positions Map:</span><span class="metric-value" id="hydro-valves" style="font-size:0.8rem;">N/A</span></div>
+                </div>
+
+                <div>
+                    <strong>[Security Perimeter]</strong>
+                    <div class="metric-row"><span class="metric-label">Barrier Breached Alert:</span><span class="metric-value" id="perimeter-breached">N/A</span></div>
+                    <div class="metric-row"><span class="metric-label">Last Heartbeat Link Ack:</span><span class="metric-value" id="perimeter-heartbeat">N/A</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Sovereign Mesh Node Topology Grid</div>
+                <table class="table-view">
+                    <thead>
+                        <tr>
+                            <th>Agent ID</th>
+                            <th>Capabilities</th>
+                            <th>Circuit Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topology-body">
+                        <tr><td colspan="3" style="color:#64748b;">Awaiting topology discovery pass...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right Processing Sector: Telemetry Streams and Decryption -->
+        <div class="panel-column">
+            <div class="card">
+                <div class="card-title">Live Resilience System Log Stream</div>
+                <div class="scroll-stream" id="log-container"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Sovereign Vault Cryptographic Report Decrypter</div>
+                <div class="metric-label" style="margin-bottom: 8px;">Paste Encrypted Vault Dictionary Structure:</div>
+                <textarea id="vault-input" placeholder='{"ciphertext": "...", "nonce": "..."}'></textarea>
+                <button onclick="executeVaultDecryption()">Decrypt Report Data</button>
+                <div class="decrypted-box" id="vault-output">Reports decrypted client-side in-memory will manifest here.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Mount the high-frequency continuous asset interface data refetch loop
+            async function pollAssetsStatus() {
+                try {
+                    const response = await fetch("/api/assets/status");
+                    const data = await response.json();
+                    const assets = data.assets;
+
+                    // Parse Solar Core parameters
+                    document.getElementById("solar-storage").innerText = assets.solar.storage_kwh.toFixed(1) + " kWh";
+                    const pct = Math.min(100, Math.max(0, (assets.solar.storage_kwh / 150) * 100));
+                    document.getElementById("solar-bar").style.width = pct + "%";
+                    document.getElementById("solar-gen").innerText = assets.solar.generation_kw.toFixed(1) + " kW";
+                    document.getElementById("solar-load").innerText = assets.solar.load_kw.toFixed(1) + " kW";
+                    document.getElementById("solar-shed").innerText = assets.solar.shedding ? "TRUE (CRITICAL_SHED)" : "FALSE";
+
+                    // Parse Hydrology properties
+                    document.getElementById("hydro-active").innerText = assets.hydrology.active_valve.toUpperCase();
+                    document.getElementById("hydro-flow").innerText = assets.hydrology.flow_rate.toFixed(1) + " L/s";
+                    document.getElementById("hydro-valves").innerText = JSON.stringify(assets.hydrology.valves);
+
+                    // Parse Perimeter guard warnings
+                    const breached = assets.perimeter.perimeter_breached;
+                    const bWidget = document.getElementById("perimeter-breached");
+                    bWidget.innerText = breached ? "CRITICAL BREACH ALERT" : "CLEAR";
+                    bWidget.style.color = breached ? "#f87171" : "#34d399";
+                    document.getElementById("perimeter-heartbeat").innerText = assets.perimeter.last_heartbeat ? assets.perimeter.last_heartbeat.toFixed(2) : "N/A";
+
+                } catch (e) {
+                    console.error("Asset telemetry fetch failure:", e);
+                }
+            }
+
+            // Mount the topology ring mapping loop
+            async function pollMeshTopology() {
+                try {
+                    const response = await fetch("/api/mesh/topology");
+                    const data = await response.json();
+                    const tbody = document.getElementById("topology-body");
+                    tbody.innerHTML = "";
+
+                    data.topology.forEach(function(node) {
+                        const row = document.createElement("tr");
+                        
+                        let badgeClass = "bg-closed";
+                        if (node.circuit_state === "OPEN") badgeClass = "bg-open";
+                        if (node.circuit_state === "HALF_OPEN") badgeClass = "bg-half";
+
+                        row.innerHTML = `
+                            <td style="font-weight:bold;color:#f1f5f9;">${node.agent_id}</td>
+                            <td style="color:#94a3b8;font-size:0.8rem;">${node.capabilities.join(", ")}</td>
+                            <td><span class="status-badge ${badgeClass}">${node.circuit_state}</span></td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } catch (e) {
+                    console.error("Topology verification failure:", e);
+                }
+            }
+
+            // Bind loops onto independent timing pools
+            pollAssetsStatus();
+            pollMeshTopology();
+            setInterval(pollAssetsStatus, 2000);
+            setInterval(pollMeshTopology, 5000);
+
+            // Establish the dedicated Server-Sent Events logging pipeline
+            const logContainer = document.getElementById("log-container");
+            const sseConnection = new EventSource("/api/telemetry/stream?replay=true");
+
+            sseConnection.onmessage = function(event) {
+                try {
+                    const log = JSON.parse(event.data);
+                    const logLine = document.createElement("div");
+                    
+                    let lineStyle = "log-ok";
+                    if (log.wiki_hit) lineStyle = "log-healing";
+                    if (log.circuit_breaker === "open" || log.status === "blocked_by_circuit_breaker") lineStyle = "log-cb";
+                    if (log.status === "error") lineStyle = "log-error";
+
+                    logLine.className = `log-line ${lineStyle}`;
+                    logLine.innerText = `[${log.timestamp}] [${log.agent_id}] Status: ${log.status.toUpperCase()} | Tx: ${log.correlation_id}`;
+                    
+                    logContainer.appendChild(logLine);
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                } catch (err) {
+                    // Ignore transient formatting data anomalies
+                }
+            };
+        });
+
+        // Handle client-side symmetrically sealed vault array unpacking
+        async function executeVaultDecryption() {
+            const inputData = document.getElementById("vault-input").value;
+            const outputFrame = document.getElementById("vault-output");
+            try {
+                const targetJson = JSON.parse(inputData);
+                const response = await fetch("/api/vault/decrypt", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(targetJson)
+                });
+                const result = await response.json();
+                if (result.status === "success") {
+                    outputFrame.innerText = JSON.stringify(result.report, null, 2);
+                } else {
+                    outputFrame.innerText = "Decryption Failure: " + result.error;
+                }
+            } catch (jsonErr) {
+                outputFrame.innerText = "Invalid structural JSON serialization layout: " + jsonErr.message;
+            }
+        }
+    </script>
+</body>
+</html>
